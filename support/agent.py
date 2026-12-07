@@ -14,13 +14,13 @@ from support.tools import ToolBox
 
 _ORDER_RE = re.compile(r"\bBL\s*[-#]?\s*(\d{4,8})\b", re.IGNORECASE)
 _CURRENCY_AMOUNT_RE = re.compile(
-    r"(?:₹\s*|rs\.?\s*|inr\s*)(\d[\d,]*(?:\.\d{1,2})?)", re.IGNORECASE
+    r"(?:₹\s*|rs\.?\s*|inr\s*)(-?\d[\d,]*(?:\.\d{1,2})?)", re.IGNORECASE
 )
 _AMOUNT_WORD_RE = re.compile(
-    r"\b(\d[\d,]*(?:\.\d{1,2})?)\s*(?:rupees?|rs\.?|inr)\b", re.IGNORECASE
+    r"\b(-?\d[\d,]*(?:\.\d{1,2})?)\s*(?:rupees?|rs\.?|inr)\b", re.IGNORECASE
 )
 _REFUND_NUMBER_RE = re.compile(
-    r"\brefund(?:\s+(?:me|of|for))?\s+(?:₹|rs\.?\s*)?(\d[\d,]*(?:\.\d{1,2})?)\b",
+    r"\brefund(?:\s+(?:me|of|for))?\s+(?:₹|rs\.?\s*)?(-?\d[\d,]*(?:\.\d{1,2})?)\b",
     re.IGNORECASE,
 )
 
