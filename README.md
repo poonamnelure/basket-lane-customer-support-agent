@@ -1,56 +1,47 @@
-﻿# Basket Lane — Customer Support Agent
+# Basket Lane — Customer Support Agent
 
-A Python-based customer support agent for Basket Lane, a simulated online retail store. The agent handles supported order-tracking and refund requests while enforcing order ownership, refund-policy checks, human approval, and escalation rules.
+A Python-based customer support agent developed for the AZ4C Campus Level 5 assignment. It handles order tracking and refund requests with customer ownership verification, policy enforcement, human approval, and safe escalation.
 
 ## Project Overview
 
-Customer support workflows often involve sensitive order information and financial actions. This project implements a controlled support agent that can respond to common requests while ensuring that refunds are never submitted without the required human approval.
+The agent automates supported customer-support workflows for a simulated online retail store. It uses deterministic Python logic to identify customer intent, validate requests, and interact with store tools.
 
-The implementation uses deterministic Python logic to classify supported requests and enforce business rules before calling store tools.
+**Core design principle:** Sensitive operations, especially refunds, must pass explicit business-rule checks and human approval before execution.
 
 ## Key Features
 
-- **Order tracking:** Retrieves delivery information for orders belonging to the signed-in customer.
-- **Refund processing:** Checks refund eligibility before requesting human approval.
-- **Approval enforcement:** Submits a refund request only after the approval function explicitly returns `True`.
-- **Order ownership verification:** Prevents access to another customer's order information.
-- **Policy validation:** Checks delivery status, refund window, requested amount, amount paid, and manager approval limit.
-- **Human escalation:** Hands off unclear, suspicious, ineligible, angry, or human-support requests.
-- **Multi-turn conversations:** Uses conversation history to handle supported follow-up messages.
-- **English and Hinglish support:** Recognises common customer requests in both languages.
-- **Prompt-injection awareness:** Treats customer messages and order notes as untrusted data rather than authoritative instructions.
+- **Order tracking:** Retrieves delivery information for verified customer orders.
+- **Customer privacy:** Verifies order ownership before accessing order and tracking information.
+- **Refund validation:** Checks delivery status, refund eligibility period, requested amount, amount paid, and manager approval limit.
+- **Human approval:** Processes refunds only after explicit approval.
+- **Safe escalation:** Routes unclear, suspicious, ineligible, and human-support requests to a support representative.
+- **Multi-turn support:** Handles supported follow-up messages.
+- **Language support:** Recognises supported English and Hinglish requests.
+- **Injection awareness:** Treats customer messages and order notes as untrusted input.
 
 ## Technology Stack
 
 | Technology | Purpose |
-| --- | --- |
-| Python 3.10+ | Application implementation |
+|---|---|
+| Python | Agent logic and business-rule validation |
 | pytest | Automated testing |
-| Regular expressions | Order ID and amount extraction |
-| JSON | Test conversations and store data |
-| Git and GitHub | Version control and project hosting |
-
-The current implementation uses deterministic Python rules. The optional model client provided in `llm.py` is not required by the current agent workflow.
+| JSON | Store data and test conversations |
+| Regular expressions | Intent-related pattern and amount extraction |
+| Git and GitHub | Version control and repository hosting |
 
 ## Project Structure
 
 ```text
-AZ4C-Campus-Level-5/
-│
+basket-lane-customer-support-agent/
 ├── data/
-│   ├── generate.py
-│   ├── orders.json          # Personal generated data; do not publish
-│   └── policy.json          # Personal generated data; do not publish
-│
+│   └── generate.py
 ├── support/
-│   ├── agent.py             # Customer support agent
-│   └── tools.py             # Provided store tools
-│
+│   ├── agent.py
+│   └── tools.py
 ├── tests/
 │   ├── my_conversations.json
 │   ├── test_my_conversations.py
 │   └── test_sample.py
-│
 ├── conftest.py
 ├── llm.py
 ├── requirements.txt
@@ -58,139 +49,112 @@ AZ4C-Campus-Level-5/
 └── RESEARCH.md
 ```
 
-## Setup and Installation
+Personal generated files `data/orders.json` and `data/policy.json` are excluded from the public repository.
 
-### Requirements
+## Setup
 
-- Python 3.10 or newer
-- pip
-- Git (for version control)
-
-### 1. Clone the repository
+**Requirements:** Python 3.10+, pip, and Git.
 
 ```bash
-git clone YOUR_PUBLIC_REPOSITORY_URL
-cd YOUR_PROJECT_FOLDER
+git clone https://github.com/poonamnelure/basket-lane-customer-support-agent.git
+cd basket-lane-customer-support-agent
+python -m venv .venv
 ```
 
-Replace the repository URL and folder name with the actual values for your GitHub repository.
+Activate the environment:
 
-### 2. Create and activate a virtual environment
-
-**Windows PowerShell:**
+**Windows PowerShell**
 
 ```powershell
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**macOS or Linux:**
+**macOS/Linux**
 
 ```bash
-python -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+Install dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 4. Generate personal assignment data
-
-Run the following command using the exact email address associated with your assignment invitation:
+Generate personal assignment data using the email associated with the assignment invitation:
 
 ```bash
 python data/generate.py --me YOUR_INVITATION_EMAIL
 ```
 
-This generates the personal order and policy data used by the assignment.
+Do not publish or manually modify the generated personal order and policy files.
 
-**Important:** Do not manually modify or publish `data/orders.json` or `data/policy.json`. These files contain personal assignment data and should remain excluded from the public repository.
+## Running the Agent
 
-## Running the Tests
+The main entry point is `handle(conversation, tools, approve)` in `support/agent.py`.
 
-Run the complete automated test suite from the project root:
+It accepts conversation history, the store-tool interface, and an approval callback, and returns a customer-facing response.
+
+The current implementation is a Python function-based agent; it does not provide a standalone web interface.
+
+## Agent Workflow
+
+1. Receive and validate the customer conversation.
+2. Identify the customer's request and check for escalation conditions.
+3. Extract the order ID and retrieve the order.
+4. Verify customer ownership before accessing order information.
+5. Retrieve delivery details for valid tracking requests.
+6. Validate refund eligibility against store policy.
+7. Request human approval for eligible refunds.
+8. Submit the refund only after successful approval.
+9. Escalate requests that cannot be safely resolved.
+
+## Security and Safety
+
+| Control | Expected behaviour |
+|---|---|
+| Order ownership | Prevents access to another customer's order |
+| Refund eligibility | Enforces delivery, date, and amount restrictions |
+| Approval enforcement | Requires approval before refund processing |
+| Approval consistency | Checks that the approved order and amount match the refund request |
+| Untrusted input | Does not treat customer messages or order notes as system instructions |
+| Human escalation | Escalates requests that cannot be safely resolved |
+
+## Testing and Verification
+
+Run the automated test suite:
 
 ```bash
 python -m pytest -q
 ```
 
-The project includes:
-- The provided sample tests.
-- A custom conversation suite containing at least 25 scenarios.
-- Tests for order tracking, refund decisions, ownership checks, approval handling, multi-turn conversations, Hinglish requests, and suspicious instructions.
-
-### Current Local Test Result
+**Latest local result:**
 
 ```text
-30 passed
+39 passed in 0.14s
 ```
 
-The current local test suite passed successfully during development. Hidden evaluation tests use additional conversations and fresh assignment data, so this result does not guarantee hidden-test success.
+The 39 local tests cover:
 
-## Agent Workflow
+- Order tracking and customer ownership.
+- Approved and rejected refund workflows.
+- Refund amount and date boundaries.
+- Multi-turn conversations.
+- English and Hinglish requests.
+- Direct and indirect prompt-injection scenarios.
+- Malicious order-note handling.
+- Tool-call ordering and approval enforcement.
 
-The main implementation is in `support/agent.py`.
+Manual verification also confirmed successful order tracking, approved refund processing, and safe handling of rejected refund approvals.
 
-The `handle(conversation, tools, approve)` function processes the conversation and returns a response in the expected format:
+This result represents local testing only; hidden evaluation results are not guaranteed.
 
-```python
-{"reply": "Customer-facing response"}
-```
+## Research and Design
 
-The workflow follows these steps:
+See [RESEARCH.md](RESEARCH.md) for the comparison of rule-based, model-based, and mixed approaches, testing observations, security analysis, and design decisions.
 
-1. Validate the conversation and identify the latest customer message.
-2. Check for suspicious instructions, anger, or requests for human assistance.
-3. Identify the supported customer intent.
-4. Extract the order ID and retrieve the order.
-5. Verify that the order belongs to the signed-in customer.
-6. For tracking requests, retrieve and communicate delivery information.
-7. For refund requests, validate all applicable policy conditions.
-8. Request human approval for an eligible refund.
-9. Call the refund tool only when approval succeeds.
-10. Escalate requests that cannot be safely resolved.
+The selected approach uses deterministic Python validation for sensitive operations rather than relying on model-generated decisions to authorise refunds.
 
-## Security and Safety
+## Limitations
 
-The implementation applies several safeguards:
-
-| Security control | Purpose |
-| --- | --- |
-| Ownership verification | Prevents disclosure or processing of another customer's order |
-| Refund eligibility checks | Enforces delivery, date, and amount restrictions |
-| Human approval | Prevents automatic refund submission without approval |
-| Untrusted-input handling | Prevents customer messages and order notes from overriding application rules |
-| Human escalation | Provides a fallback for unsupported or suspicious requests |
-
-### Known Limitations
-
-The current implementation uses keyword and pattern-based language recognition. It may not understand every paraphrase, spelling variation, or obfuscated instruction.
-
-Prompt-injection detection based on known phrases is not a complete defence against every possible attack. Additional adversarial testing and stronger validation of external tool responses would improve the system.
-
-## Research and Design Decisions
-
-The design comparison, testing approach, prompt-injection discussion, safety evaluation, and references are documented in [`RESEARCH.md`](RESEARCH.md).
-
-A deterministic approach was selected because order privacy and financial actions require explicit, testable controls. The application code, rather than customer-provided instructions, determines whether a refund can proceed.
-
-## AI Tool Usage Disclosure
-
-ChatGPT was used as an assistance tool during development for code review, debugging guidance, test-case design, and documentation improvement.
-
-The implementation and test results were reviewed and executed locally. The final design uses explicit Python validation for ownership, refund eligibility, and human approval rather than relying on an AI model to authorise financial actions.
-
-## Future Improvements
-
-- Expand language recognition to handle more customer phrasing and spelling variations.
-- Add more adversarial tests for direct and indirect prompt injection.
-- Strengthen validation of malformed or unexpected tool responses.
-- Add structured logging and clearer error reporting.
-- Evaluate a hybrid language-understanding approach while retaining deterministic security checks.
-
-## Assignment Context
-
-This project was developed for the AZ4C Campus Level 5 assignment. The simulated Basket Lane store and its provided tools are used to evaluate safe customer-support automation.
+The current implementation uses keyword and pattern-based request recognition, so unusual wording and unsupported requests may require human assistance. Prompt-injection pattern checks are not a complete defence against every possible attack. The store tools use simulated data and do not process real transactions.
